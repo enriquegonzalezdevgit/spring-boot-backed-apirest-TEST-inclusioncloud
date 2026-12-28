@@ -19,16 +19,8 @@ public class Metodos {
 		return entradas;
 	}
 	
+    /** Mayor entero k tal que 0 <= k <= n y k mod x == y, con 0 <= y < x e y <= n. */
     public static int findMaxK(int x, int y, int n) {
-    	int maxK = 0;
-    	for (int k = 0; k <= n; k++) {
-    	    if ((x == 0 && k == y) || (y == 0 && k == x) || (x != 0 && y != 0 && (k % x == y || k % y == x))
-    	    	&& 2 <= x && x <= Math.pow(10, 9) && 0 <= y && y < x && y <= n && n <= Math.pow(10, 9)) {
-    	        maxK = k;
-    	    }
-    	}
-
-        return maxK;
+        return n - (n - y) % x;
     }
-
 }

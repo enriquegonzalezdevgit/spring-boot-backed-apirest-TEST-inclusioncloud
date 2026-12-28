@@ -2,35 +2,41 @@ package com.juniorenriquegonalez.springboot.web.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-
-import com.juniorenriquegonalez.springboot.web.app.models.entitys.Entrada;
 import com.juniorenriquegonalez.springboot.web.app.utils.Metodos;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 class SpringBootBackedApirestInclusioncloudApplicationTests {
 
-	   @Test
-	    public void testCaculoEntradas() {
-	        List<Entrada> entradas = new CopyOnWriteArrayList<>();
-	        entradas.add(new Entrada(7, 5, 12345));
-	        entradas.add(new Entrada(5, 0, 4));
-	        entradas.add(new Entrada(10, 5, 15));
-	        entradas.add(new Entrada(17, 8, 54321));
+	@Autowired
+	private MockMvc mvc;
 
-	        List<Entrada> resultado = Metodos.caculo_entradas(entradas);
+	@ParameterizedTest
+	@CsvSource({"7,5,12345,12339", "5,0,4,0", "10,5,15,15", "17,8,54321,54306", "499999993,9,1000000000,999999995",
+			"10,5,187,185", "2,0,999999999,999999998"})
+	void calculaElMayorK(int x, int y, int n, int esperado) {
+		assertEquals(esperado, Metodos.findMaxK(x, y, n));
+	}
 
-	        assertEquals(4, resultado.size());
-
-	        assertEquals(12339, resultado.get(0).getCalculate_response());
-	        assertEquals(0, resultado.get(1).getCalculate_response());
-	        assertEquals(15, resultado.get(2).getCalculate_response());
-	        assertEquals(54306, resultado.get(3).getCalculate_response());
-	    }
-
+	@Test
+	void guardaYValida() throws Exception {
+		mvc.perform(post("/api/valores").contentType(MediaType.APPLICATION_JSON).content("{\"x\":7,\"y\":5,\"n\":12345}"))
+				.andExpect(status().isCreated()).andExpect(jsonPath("$.calculate_response").value(12339));
+		mvc.perform(get("/api/valores")).andExpect(jsonPath("$.length()").value(1));
+		for (String body : new String[] {"{\"x\":7,\"y\":7,\"n\":10}", "{\"x\":\"a\",\"y\":1,\"n\":10}", "{\"y\":1,\"n\":10}"}) {
+			mvc.perform(post("/api/valores").contentType(MediaType.APPLICATION_JSON).content(body))
+					.andExpect(status().isBadRequest());
+		}
+	}
 }

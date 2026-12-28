@@ -1,5 +1,11 @@
 package com.juniorenriquegonalez.springboot.web.app.models.entitys;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
 import java.io.Serializable;
 
 import jakarta.persistence.Column;
@@ -27,16 +33,29 @@ public class Entrada implements Serializable{
 	private Long id;
 
 
+	@NotNull
+	@Min(2)
+	@Max(1_000_000_000)
 	@Column(nullable=false)
-	private int x;
+	private Integer x;
 	
 
+	@NotNull
+	@Min(0)
 	@Column(nullable=false)
-	private int y;
+	private Integer y;
 	
 	
+	@NotNull
+	@Max(1_000_000_000)
 	@Column(nullable=false)
-	private int n;
+	private Integer n;
+
+	@JsonIgnore
+	@AssertTrue(message = "debe cumplirse 0 <= y < x e y <= n")
+	public boolean isRangoValido() {
+		return x == null || y == null || n == null || (y < x && y <= n);
+	}
 	
 	@Transient 
 	private int calculate_response;
@@ -62,27 +81,27 @@ public class Entrada implements Serializable{
 	}
 
 
-	public int getX() {
+	public Integer getX() {
 		return x;
 	}
 
-	public void setX(int x) {
+	public void setX(Integer x) {
 		this.x = x;
 	}
 
-	public int getY() {
+	public Integer getY() {
 		return y;
 	}
 
-	public void setY(int y) {
+	public void setY(Integer y) {
 		this.y = y;
 	}
 
-	public int getN() {
+	public Integer getN() {
 		return n;
 	}
 
-	public void setN(int n) {
+	public void setN(Integer n) {
 		this.n = n;
 	}
 	
